@@ -41,6 +41,8 @@ import java.util.stream.Collectors;
 public final class DepotScreen extends NameColorDataScreenBase<Depot> {
 
 	private String oldSuccessfulSegmentsText = "";
+	private boolean minecraftScheduleCleared;
+	private boolean hasMinecraftDepartures;
 
 	private final UIWrappedText depotInstructionsLabel;
 	private final CheckboxComponent repeatIndefinitelyCheckbox;
@@ -50,6 +52,8 @@ public final class DepotScreen extends NameColorDataScreenBase<Depot> {
 	private final ScrollComponent minecraftScheduleScrollComponent;
 	private final UIContainer realTimeScheduleContainer;
 	private final Grouped24HourSlidersComponent minecraftTimeSliders;
+	private final ButtonComponent clearMinecraftScheduleButton;
+	private final ButtonComponent clearRealTimeScheduleButton;
 	private final TextInputComponent realTimeDepartureTextInput;
 	private final ButtonComponent addRealTimeDepartureButton;
 	private final ListComponent<RealTimeDepartureForList> realTimeDeparturesListComponent;
@@ -156,8 +160,16 @@ public final class DepotScreen extends NameColorDataScreenBase<Depot> {
 			.setWidth(new RelativeConstraint())
 			.setHeight(new RelativeConstraint())).contentContainer;
 
+		clearMinecraftScheduleButton = (ButtonComponent) new ButtonComponent(false)
+			.setChildOf(minecraftScheduleScrollComponent)
+			.setWidth(new RelativeConstraint());
+		clearMinecraftScheduleButton.setText(TranslationProvider.GUI_MTR_CLEAR_TIMETABLE.getString());
+		clearMinecraftScheduleButton.setDisabled(true);
+		clearMinecraftScheduleButton.onClick(this::clearMinecraftSchedule);
+
 		minecraftTimeSliders = (Grouped24HourSlidersComponent) new Grouped24HourSlidersComponent(MAX_TRAINS_PER_HOUR * 2, Minecraft.getInstance().font.width(getSliderString(1)), DepotScreen::getSliderString)
 			.setChildOf(minecraftScheduleScrollComponent)
+			.setY(new SiblingConstraint(GuiHelper.DEFAULT_PADDING))
 			.setWidth(new RelativeConstraint());
 
 		for (int i = 0; i < Utilities.HOURS_PER_DAY; i++) {
@@ -176,7 +188,7 @@ public final class DepotScreen extends NameColorDataScreenBase<Depot> {
 
 		realTimeDepartureTextInput = (TextInputComponent) new TextInputComponent()
 			.setChildOf(addRealTimeDepartureContainer)
-			.setWidth(new ScaleConstraint(new RelativeConstraint(), 0.6F))
+			.setWidth(new ScaleConstraint(new RelativeConstraint(), 0.46F))
 			.setHeight(new PixelConstraint(20));
 
 		realTimeDepartureTextInput.setMaxLength(25);
@@ -187,10 +199,20 @@ public final class DepotScreen extends NameColorDataScreenBase<Depot> {
 		addRealTimeDepartureButton = (ButtonComponent) new ButtonComponent(false)
 			.setChildOf(addRealTimeDepartureContainer)
 			.setX(new SiblingConstraint(GuiHelper.DEFAULT_PADDING))
-			.setWidth(new SubtractiveConstraint(new ScaleConstraint(new RelativeConstraint(), 0.4F), new PixelConstraint(GuiHelper.DEFAULT_PADDING)));
+			.setWidth(new SubtractiveConstraint(new ScaleConstraint(new RelativeConstraint(), 0.27F), new PixelConstraint(GuiHelper.DEFAULT_PADDING)));
 
 		addRealTimeDepartureButton.setText(TranslationProvider.GUI_MTR_ADD_DEPARTURE.getString());
 		addRealTimeDepartureButton.onClick(this::addRealTimeDeparture);
+
+		clearRealTimeScheduleButton = (ButtonComponent) new ButtonComponent(false)
+			.setChildOf(addRealTimeDepartureContainer)
+			.setX(new SiblingConstraint(GuiHelper.DEFAULT_PADDING))
+			.setWidth(new SubtractiveConstraint(new ScaleConstraint(new RelativeConstraint(), 0.27F), new PixelConstraint(GuiHelper.DEFAULT_PADDING)));
+		clearRealTimeScheduleButton.setText(TranslationProvider.GUI_MTR_CLEAR_TIMETABLE.getString());
+		clearRealTimeScheduleButton.onClick(() -> {
+			data.getRealTimeDepartures().clear();
+			setRealTimeDeparturesListItems();
+		});
 
 		final SlotBackgroundComponent slotBackgroundComponent = (SlotBackgroundComponent) new SlotBackgroundComponent()
 			.setChildOf(realTimeScheduleContainer)
@@ -202,12 +224,14 @@ public final class DepotScreen extends NameColorDataScreenBase<Depot> {
 
 		toggleControls();
 		updateRoutes();
+		updateClearMinecraftScheduleButton();
 		setRealTimeDeparturesListItems();
 	}
 
 	@Override
 	public void onTick() {
 		super.onTick();
+		updateClearMinecraftScheduleButton();
 
 		// Temporary workaround to get the latest depot path generation status
 		final Depot newDepot = MinecraftClientData.getDashboardInstance().depotIdMap.get(data.getId());
@@ -229,7 +253,7 @@ public final class DepotScreen extends NameColorDataScreenBase<Depot> {
 		data.setRepeatInfinitely(shouldShowRepeatIndefinitelyCheckbox() && repeatIndefinitelyCheckbox.isChecked());
 		data.setUseRealTime(useRealTimeCheckbox.isChecked());
 
-		if (!useRealTimeCheckbox.isChecked()) {
+		if (!useRealTimeCheckbox.isChecked() || minecraftScheduleCleared) {
 			for (int i = 0; i < Utilities.HOURS_PER_DAY; i++) {
 				data.setFrequency(i, minecraftTimeSliders.getValues(i));
 			}
@@ -297,6 +321,28 @@ public final class DepotScreen extends NameColorDataScreenBase<Depot> {
 		}
 	}
 
+	private void clearMinecraftSchedule() {
+		for (int hour = 0; hour < Utilities.HOURS_PER_DAY; hour++) {
+			minecraftTimeSliders.setValue(hour, 0);
+		}
+		minecraftScheduleCleared = true;
+		updateClearMinecraftScheduleButton();
+	}
+
+	private void updateClearMinecraftScheduleButton() {
+		boolean hasDepartures = false;
+		for (int hour = 0; hour < Utilities.HOURS_PER_DAY; hour++) {
+			if (minecraftTimeSliders.getValues(hour) > 0) {
+				hasDepartures = true;
+				break;
+			}
+		}
+		if (hasMinecraftDepartures != hasDepartures) {
+			hasMinecraftDepartures = hasDepartures;
+			clearMinecraftScheduleButton.setDisabled(!hasDepartures);
+		}
+	}
+
 	private void textFieldDepartureCallback() {
 		addRealTimeDepartureButton.setDisabled(!checkRealTimeDeparture(realTimeDepartureTextInput.getText(), false, false));
 	}
@@ -345,6 +391,7 @@ public final class DepotScreen extends NameColorDataScreenBase<Depot> {
 		}
 
 		realTimeDeparturesListComponent.setData(realTimeDeparturesForList);
+		clearRealTimeScheduleButton.setDisabled(realTimeDeparturesForList.isEmpty());
 	}
 
 	private boolean checkRealTimeDeparture(String text, boolean addToList, boolean removeFromList) {
