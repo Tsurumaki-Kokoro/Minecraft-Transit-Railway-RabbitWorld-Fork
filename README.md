@@ -1,104 +1,53 @@
-# Minecraft Transit Railway 4.0.0
+# RabbitWorld MTR
 
-_Minecraft Transit Railway_ is a [Minecraft mod](https://minecraft.wiki/w/Mods) that lets you build your own transport network with automated trains, boats, cable cars, and planes.
+面向 RabbitWorld 整合包和服务器维护的 [Minecraft Transit Railway](https://github.com/Minecraft-Transit-Railway/Minecraft-Transit-Railway) fork。基于上游 MTR 4.1.0-beta.2，在 Minecraft 1.21.1 上维护 NeoForge 构建，重点改进线路图、车厂排班和站台设施。
 
-Version 4.0.0 is a complete rewrite from scratch.
-The vehicle simulation code is separated from the Minecraft instance, which greatly reduces lag on Minecraft servers.
+[![NeoForge 1.21.1 构建](https://github.com/Tsurumaki-Kokoro/Minecraft-Transit-Railway-RabbitWorld-Fork/actions/workflows/build.yml/badge.svg?branch=1.21)](https://github.com/Tsurumaki-Kokoro/Minecraft-Transit-Railway-RabbitWorld-Fork/actions/workflows/build.yml?query=branch%3A1.21)
 
-## Major Features in 4.0.0
+[下载最新版本](https://github.com/Tsurumaki-Kokoro/Minecraft-Transit-Railway-RabbitWorld-Fork/releases/latest) · [使用与运行](docs/RUNNING.md) · [从源码构建](docs/BUILD.md) · [报告问题](https://github.com/Tsurumaki-Kokoro/Minecraft-Transit-Railway-RabbitWorld-Fork/issues)
 
-- Custom train configuration
-- Realistic bogies and train movement
-- Improved signalling
-- Sideways elevators
-- OBJ features ported over from Nemo's Transit Expansion
-- Vehicle swaying effect
-- New online system map and OneBusAway integration
-- Client-side FPS improvements and server-side TPS improvements
+## 下载与安装
 
-[See these features in detail](https://www.youtube.com/playlist?list=PLp0jZgheSlXuQCXu9UynrKuBnq2Ef_TSI).
+| 项目 | 要求 |
+| --- | --- |
+| Minecraft | 1.21.1 |
+| 模组加载器 | NeoForge 21.1 系列，CI 使用 21.1.233 |
+| Java 运行环境 | Java 21 |
 
-[![Video Trailer](images/footer/video-preview.png)](https://www.youtube.com/watch?v=1cZfU7t4cAk)
+1. 从 [GitHub Releases](https://github.com/Tsurumaki-Kokoro/Minecraft-Transit-Railway-RabbitWorld-Fork/releases) 下载 `MTR-neoforge-*.jar`。
+2. 将 JAR 放入客户端或服务端的 `mods` 目录。已有 MTR 时，先移出旧 JAR，以免同一个模组 ID 被加载两次。
+3. 联机时，客户端与服务端使用同一发行版。
 
-Please report any issues or bugs you find; it is greatly appreciated.
-Refer to the [to-do list](https://github.com/Minecraft-Transit-Railway/Minecraft-Transit-Railway/projects/2) to see currently known issues.
+RabbitWorld 的发布标签独立于上游版本。例如 `rabbitworld-v0.5.0` 对应模组内部版本 `4.1.0-beta.2.rabbitworld.5`。详细变更见各版本发布说明。
 
-## Downloads and Installation
+## 和上游相比有哪些变化
 
-Visit the [Modrinth page](https://modrinth.com/mod/minecraft-transit-railway) to download the mod and view project information.
+- **线路图**支持共线区段合并和多次分岔。短支线可以提前收尾，横竖版站名与换乘文字更易读。
+- **车厂排班**可以一键清空当前模式的时刻表，支持现实时间和游戏时间。
+- **运行与渲染**修复了电梯渲染、半高站台门斜边和立即发车的跨日计算。
+- **首次启动**默认跳过 MTR 警告页倒计时，可在 `config/mtr.json` 中恢复。
 
-## Guide
+基础玩法和站台搭建见 [MTR Wiki](https://wiki.minecrafttransitrailway.com/start)，扩展模组与资源包见 [MTR 扩展目录](https://addons.minecrafttransitrailway.com/)。
 
-There is a [new wiki](https://wiki.minecrafttransitrailway.com/start) for the mod.
+## 分支与贡献
 
-## Documentation
+- [`1.21`](https://github.com/Tsurumaki-Kokoro/Minecraft-Transit-Railway-RabbitWorld-Fork/tree/1.21) 是 NeoForge 1.21.1 的维护分支。GitHub Actions 从这里构建发布产物，相关 PR 也应以它为目标。
+- [`master`](https://github.com/Tsurumaki-Kokoro/Minecraft-Transit-Railway-RabbitWorld-Fork/tree/master) 保留旧版 MTR 4.0.5 源码。
 
-- [API](docs/API.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [Build](docs/BUILD.md)
-- [Migrations](docs/MIGRATIONS.md)
-- [Performance](docs/PERFORMANCE.md)
-- [Pending work and progress log](docs/PENDING.md)
-- [Runtime Model Loading and Rendering Pipeline](docs/RENDERING_PIPELINE.md)
-- [Running and Testing](docs/RUNNING.md)
-- [Schema](docs/SCHEMA.md)
+反馈问题时，请附上 RabbitWorld 版本、NeoForge 版本、复现步骤和相关日志。PR 请注明验证结果，涉及界面或渲染的改动可附截图。
 
-## Recommended Addons and Resource Packs
+## 从源码构建
 
-- [MTR London Underground Addon](https://modrinth.com/mod/the-tube)
-- [Joban Client Mod](https://modrinth.com/mod/jcm)
-- [Station Decoration](https://modrinth.com/mod/station-decoration)
-- [Russian Metro Addon](https://modrinth.com/mod/russian-metro-addon)
-- [Tianjin Metro](https://modrinth.com/mod/tianjin-metro)
-
-For a full list, check out [this site](https://addons.minecrafttransitrailway.com/).
-
-## Contributing
-
-### Help Translate the Mod!
-
-The [Crowdin site for Minecraft Transit Railway](https://crowdin.com/project/minecraft-transit-railway) is available.
-
-Crowdin is a cloud-based platform where translators can contribute to the project.
-With your help, we can translate the mod into many different languages.
-You can create a free account to start translating.
-
-[![Crowdin](https://badges.crowdin.net/minecraft-transit-railway/localized.svg)](https://crowdin.com/project/minecraft-transit-railway)
-
-### Adding Features
-
-1. Fork this project
-2. In your fork, create a new branch based on the development version branch
-3. Commit your changes to the new branch
-4. Open a Pull Request to merge your branch into the development version of this repository
-
-> Please be sure to [sign all your GitHub commits](https://docs.github.com/en/authentication/managing-commit-signature-verification/signing-commits)!
-
-### Building
-
-This fork builds and tests Minecraft 1.21.1 on NeoForge. Use PowerShell 7 to run the same build entry point locally and in CI.
+准备 Git、PowerShell 7 和 Node.js 24。设置 `JAVA_HOME` 指向 JDK 25，`JAVA21_HOME` 指向 JDK 21，然后在仓库根目录运行：
 
 ```powershell
 pwsh -File gradle/build-neoforge.ps1
 ```
 
-See [docs/BUILD.md](docs/BUILD.md) for Java and Node requirements, the pinned core dependency, and offline builds.
+脚本会构建固定版本的 Transport Simulation Core、生成网页和配置源码、运行测试，并把 JAR 输出到 `build/release/`。离线构建和其他细节见 [构建指南](docs/BUILD.md)。
 
-## Licence
+开发文档：[架构](docs/ARCHITECTURE.md) · [API](docs/API.md) · [Schema](docs/SCHEMA.md) · [性能](docs/PERFORMANCE.md) · [迁移](docs/MIGRATIONS.md) · [开发进度](docs/PENDING.md)。
 
-This project is licensed under the [MIT License](https://opensource.org/licenses/MIT). All fonts bundled with this mod are licensed under the [Open Font License](https://openfontlicense.org/).
+## 致谢与许可证
 
-- [Noto](https://fonts.google.com/noto)
-- [正風毛筆字體](https://github.com/max32002/masafont)
-
-## Questions? Comments? Complaints?
-
-Let's connect.
-
-<a href="https://discord.gg/PVZ2nfUaTW" target="_blank"><img src="https://github.com/Minecraft-Transit-Railway/Minecraft-Transit-Railway/blob/master/images/footer/discord.png" alt="Discord" width=64></a>
-&nbsp;
-<a href="https://www.linkedin.com/in/jonathanho33" target="_blank"><img src="https://github.com/Minecraft-Transit-Railway/Minecraft-Transit-Railway/blob/master/images/footer/linked_in.png" alt="LinkedIn" width=64></a>
-&nbsp;
-<a href="mailto:jonho.minecraft@gmail.com" target="_blank"><img src="https://github.com/Minecraft-Transit-Railway/Minecraft-Transit-Railway/blob/master/images/footer/email.png" alt="Email" width=64></a>
-&nbsp;
-<a href="https://www.patreon.com/minecraft_transit_railway" target="_blank"><img src="https://github.com/Minecraft-Transit-Railway/Minecraft-Transit-Railway/blob/master/images/footer/patreon.png" alt="Patreon" width=64></a>
+感谢 Jonathan Ho 和 [Minecraft Transit Railway 上游贡献者](https://github.com/Minecraft-Transit-Railway/Minecraft-Transit-Railway/graphs/contributors)。本项目沿用 [MIT 许可证](LICENSE)，随模组分发的 Noto 和[正風毛筆字體](https://github.com/max32002/masafont)采用 [SIL Open Font License](https://openfontlicense.org/)。
