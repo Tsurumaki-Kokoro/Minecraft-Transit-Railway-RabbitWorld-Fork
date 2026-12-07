@@ -76,41 +76,13 @@ You can create a free account to start translating.
 
 ### Building
 
-To build the mod, this project uses **Stonecutter** for managing multi-platform (Fabric + NeoForge) and multi-version builds.
-
-The build resolves `org.mtr:transport-simulation-core:+` from GitHub Packages. For local development, create a GitHub [personal access token (classic)](https://github.com/settings/tokens) with at least the `read:packages` scope, then add your credentials to your Gradle user-home properties file:
-
-`C:\Users\<you>\.gradle\gradle.properties`
-
-```properties
-gpr.user=<your-github-username>
-gpr.key=<your-personal-access-token>
-```
-
-As an alternative, Gradle will also use the `GITHUB_TOKEN` environment variable when it is set.
-
-From the repository root:
+This fork builds and tests Minecraft 1.21.1 on NeoForge. Use PowerShell 7 to run the same build entry point locally and in CI.
 
 ```powershell
-# Setup files (one-time)
-.\gradlew.bat setupFiles -PcrowdinApiKey="<key>" -PpatreonApiKey="<key>"
-
-# Set active version and build Fabric
-.\gradlew.bat "Set active project to 1.21.4-fabric"
-.\gradlew.bat 1.21.4-fabric:build
-
-# Set active version and build NeoForge
-.\gradlew.bat "Set active project to 1.21.4-neoforge"
-.\gradlew.bat 1.21.4-neoforge:build
+pwsh -File gradle/build-neoforge.ps1
 ```
 
-The mod JAR files should be generated in the following directory:
-
-```
-<root>/build/release/MTR-<fabric|neoforge>-<mod_version>+<minecraft_version>.jar
-```
-
-For full build instructions, see [docs/BUILD.md](docs/BUILD.md).
+See [docs/BUILD.md](docs/BUILD.md) for Java and Node requirements, the pinned core dependency, and offline builds.
 
 ## Licence
 
