@@ -40,6 +40,10 @@
 		"preloadResourcePattern": {
 			"type": "string"
 		},
+		"betaWarningSeconds": {
+			"type": "integer",
+			"default": 0
+		},
 		"betaWarningVersion": {
 			"type": "string"
 		}

@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import org.mtr.client.IDrawing;
+import org.mtr.config.Client;
 import org.mtr.config.Config;
 import org.mtr.core.tool.Utilities;
 import org.mtr.data.IGui;
@@ -18,13 +19,14 @@ public class BetaWarningScreen extends ScreenBase implements IGui, Utilities {
 	private final Button buttonPatreon;
 	private final Button buttonYouTube;
 
-	private static long openTime;
-	private static long lastMillis;
+	private final long duration;
+	private long openTime;
+	private long lastMillis;
 	private static final int BUTTON_WIDTH = SQUARE_SIZE * 8;
-	private static final int FORCE_OPEN_DURATION = 20000;
 
-	public BetaWarningScreen() {
+	private BetaWarningScreen(long duration) {
 		super();
+		this.duration = duration;
 		buttonPatreon = Button.builder(Component.literal("Support this mod on Patreon"), button -> Util.getPlatform().openUri("https://www.patreon.com/minecraft_transit_railway")).build();
 		buttonYouTube = Button.builder(Component.literal("Subscribe on YouTube"), button -> Util.getPlatform().openUri("https://www.youtube.com/@JonathanHo33")).build();
 	}
@@ -58,7 +60,7 @@ public class BetaWarningScreen extends ScreenBase implements IGui, Utilities {
 		context.pose().pushPose();
 		context.pose().translate(width / 2F, i + TEXT_HEIGHT + TEXT_PADDING / 2F, 0);
 		context.pose().scale(0.5F, 0.5F, 1);
-		context.drawCenteredString(font, openTime < FORCE_OPEN_DURATION ? String.format("Please read the above carefully to continue! (%s)", (FORCE_OPEN_DURATION - openTime) / MILLIS_PER_SECOND) : "Press ESC to continue", 0, 0, ARGB_WHITE);
+		context.drawCenteredString(font, openTime < duration ? String.format("Please read the above carefully to continue! (%s)", (duration - openTime) / MILLIS_PER_SECOND) : "Press ESC to continue", 0, 0, ARGB_WHITE);
 		context.pose().popPose();
 
 		drawSprite(context, ResourceLocation.parse("mtr/patreon"), width / 2 - BUTTON_WIDTH / 2 - SQUARE_SIZE, height - SQUARE_SIZE * 3 - TEXT_PADDING, SQUARE_SIZE, SQUARE_SIZE);
@@ -69,7 +71,7 @@ public class BetaWarningScreen extends ScreenBase implements IGui, Utilities {
 	@Override
 	public void tick() {
 		super.tick();
-		if (openTime < FORCE_OPEN_DURATION) {
+		if (openTime < duration) {
 			final long currentMillis = System.currentTimeMillis();
 			if (lastMillis > 0) {
 				openTime += currentMillis - lastMillis;
@@ -80,7 +82,7 @@ public class BetaWarningScreen extends ScreenBase implements IGui, Utilities {
 
 	@Override
 	public void onClose() {
-		if (openTime >= FORCE_OPEN_DURATION) {
+		if (openTime >= duration) {
 			Config.getClient().hideBetaWarningScreen();
 			Config.save();
 			super.onClose();
@@ -98,13 +100,13 @@ public class BetaWarningScreen extends ScreenBase implements IGui, Utilities {
 	}
 
 	public static void handle() {
-		if (openTime < FORCE_OPEN_DURATION && Config.getClient().showBetaWarningScreen()) {
+		final Client config = Config.getClient();
+		final long duration = config.getBetaWarningDurationMillis();
+		if (duration > 0 && config.showBetaWarningScreen()) {
 			final Screen screen = Minecraft.getInstance().screen;
 			if (screen != null && screen.getTitle().toString().contains("narrator.screen.title")) {
-				Minecraft.getInstance().setScreen(new BetaWarningScreen());
+				Minecraft.getInstance().setScreen(new BetaWarningScreen(duration));
 			}
-		} else {
-			openTime = FORCE_OPEN_DURATION;
 		}
 	}
 
