@@ -4,6 +4,8 @@ import org.mtr.Keys;
 import org.mtr.core.serializer.ReaderBase;
 import org.mtr.generated.config.ClientSchema;
 
+import java.util.concurrent.TimeUnit;
+
 public final class Client extends ClientSchema {
 
 	public static final int DYNAMIC_RESOLUTION_COUNT = 8;
@@ -52,6 +54,10 @@ public final class Client extends ClientSchema {
 
 	public boolean matchesPreloadResourcePattern(String id) {
 		return id.replaceFirst(preloadResourcePattern, "").isEmpty();
+	}
+
+	public long getBetaWarningDurationMillis() {
+		return TimeUnit.SECONDS.toMillis(Math.max(0, betaWarningSeconds));
 	}
 
 	public boolean showBetaWarningScreen() {

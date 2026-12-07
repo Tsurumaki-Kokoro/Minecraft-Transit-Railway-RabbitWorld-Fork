@@ -1,42 +1,32 @@
 name: Build
-on: [ push, workflow_dispatch ]
+on: [push, workflow_dispatch]
 
 jobs:
   build:
-    name: Build Minecraft
+    name: Build NeoForge 1.21.1
     runs-on: ubuntu-latest
     env:
       BUILD_ARTIFACTS: ${{ secrets.BUILD_ARTIFACTS }}
-      GITHUB_TOKEN: ${{ github.token }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@main
-      - name: Validate Gradle wrapper
-        uses: gradle/actions/wrapper-validation@main
-      - name: Setup JDK 26
-        uses: actions/setup-java@main
+      - uses: actions/checkout@v5
+      - uses: gradle/actions/wrapper-validation@v5
+      - uses: actions/setup-java@v5
         with:
-          java-version: 26
-          distribution: 'temurin'
-      - name: Make Gradle wrapper executable
-        run: chmod +x ./gradlew
-      - name: Setup website files
-        run: ./gradlew setupWebsiteFiles --no-daemon
-      - name: Setup Node
-        uses: actions/setup-node@main
+          distribution: temurin
+          java-version: |
+            21
+            25
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - name: Install Node packages
-        run: npm ci --prefix website
-      - name: Build Angular
-        run: npm run build --prefix website
-      - name: Setup files
-        run: ./gradlew setupFiles -PcrowdinApiKey="${{ secrets.CROWDIN_API_KEY }}" -PpatreonApiKey="${{ secrets.PATREON_API_KEY }}" --no-daemon
-      - name: Build
-        run: ./gradlew buildAndCollect -x test --no-daemon
-      - name: Capture release artifacts
-        if: env.BUILD_ARTIFACTS == 'true'
-        uses: actions/upload-artifact@main
+      - name: Build and test
+        shell: pwsh
+        run: |
+          $env:JAVA21_HOME = $env:JAVA_HOME_21_X64
+          ./gradle/build-neoforge.ps1
+      - uses: actions/upload-artifact@v6
+        if: github.ref == 'refs/heads/1.21' || env.BUILD_ARTIFACTS == 'true'
         with:
           name: Minecraft Transit Railway
           path: build/release/
+          if-no-files-found: error

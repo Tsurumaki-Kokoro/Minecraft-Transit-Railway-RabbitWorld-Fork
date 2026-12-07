@@ -36,7 +36,7 @@ public class RenderPSDAPGDoor<T extends BlockPSDAPGDoorBase.BlockEntityBase> ext
 	private static final ModelPart MODEL_APG_BOTTOM = createModelPart(modelPartData -> {
 		createModelPartData(modelPartData, 0, 0, -8, -16, -7, 16, 16, 1, 0, 0, 0, 0, 0, 0, 0);
 		createModelPartData(modelPartData, 0, 17, -8, -6, -8, 16, 6, 1, 0, 0, 0, 0, 0, 0, 0);
-		createModelPartData(modelPartData, 0, 0, -8, -2, 0, 16, 2, 1, 0, 0, -6, 0, -0.7854F, 0, 0);
+		createModelPartData(modelPartData, 0, 24, -8, -2, 0, 16, 2, 1, 0, 0, -6, -8, -0.7854F, 0, 0);
 	}, 34, 27);
 	private static final ModelPart MODEL_APG_LIGHT = createModelPart(modelPartData -> {
 		createModelPartData(modelPartData, 0, 4, -0.5F, -9, -7, 1, 1, 3, 0.05F, 0, 0, 0, 0, 0, 0);

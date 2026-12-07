@@ -35,6 +35,10 @@ MTR includes local helper endpoints for map and resource-pack-creator workflows.
 - Endpoint behaviour is documented in [API.md](API.md).
 - These routes are designed for local/in-game tooling and should not be exposed publicly without your own hardening.
 
+## Beta startup warning
+
+The client setting `client.betaWarningSeconds` in `config/mtr.json` defaults to `0`, which skips the MTR warning and lets Minecraft show its usual startup screens. Set it to a positive number of seconds to enable the warning for a mod version you have yet to dismiss.
+
 ## Troubleshooting runtime startup
 
 - **Game fails with dependency/version mismatch**

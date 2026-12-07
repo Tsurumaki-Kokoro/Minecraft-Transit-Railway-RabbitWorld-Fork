@@ -1,0 +1,35 @@
+beforeSettings { settings ->
+    settings.pluginManagement.resolutionStrategy.eachPlugin {
+        if (requested.id.id == 'io.freefair.lombok') useVersion('9.8.3')
+        if (requested.id.id == 'com.gradleup.shadow') useVersion('9.6.1')
+    }
+}
+// Core 1.0.2 declares these dependencies with dynamic selectors.
+def coreDependencies = [
+    'com.google.code.gson:gson': '2.15.0',
+    'it.unimi.dsi:fastutil': '8.5.19',
+    'commons-io:commons-io': '2.22.0',
+    'com.squareup.okhttp3:okhttp': '5.5.1',
+    'org.eclipse.jetty:jetty-servlet': '11.0.26',
+    'org.msgpack:msgpack-core': '0.9.12',
+    'org.apache.logging.log4j:log4j-core': '2.26.1',
+    'org.apache.logging.log4j:log4j-slf4j2-impl': '2.26.1',
+    'org.jspecify:jspecify': '1.0.1',
+    'info.picocli:picocli': '4.7.7',
+    'xyz.jpenilla:squaremap-api': '1.4.4',
+    'net.kyori:adventure-api': '5.2.0',
+    'log4j:log4j': '1.2.17'
+]
+beforeProject { project ->
+    project.configurations.configureEach {
+        resolutionStrategy.eachDependency { details ->
+            def version = coreDependencies["${details.requested.group}:${details.requested.name}".toString()]
+            if (version != null) details.useVersion(version)
+        }
+        resolutionStrategy.force(
+            'org.jetbrains.kotlin:kotlin-stdlib:2.4.0',
+            'org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.4.0',
+            'org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.4.0'
+        )
+    }
+}

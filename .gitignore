@@ -40,3 +40,7 @@ Patreon.java
 mtr_custom_resources.json
 **/lang/*.json
 !en_us.json
+!/src/main/resources/assets/mtr/lang/zh_cn.json
+
+# Local MTR save data for testing
+/mtr/

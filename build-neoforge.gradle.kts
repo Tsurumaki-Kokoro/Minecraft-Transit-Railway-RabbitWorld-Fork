@@ -5,9 +5,9 @@ import org.mtr.core.WebserverSetup
 
 plugins {
 	id("net.neoforged.moddev")
-	id("dev.kikugie.fletching-table.neoforge") version "+"
-	id("io.freefair.lombok") version "+"
-	id("com.gradleup.shadow") version "+"
+	id("dev.kikugie.fletching-table.neoforge") version "0.2.0-beta.3"
+	id("io.freefair.lombok") version "9.8.3"
+	id("com.gradleup.shadow") version "9.6.1"
 }
 
 base.archivesName = property("mod.id") as String
@@ -18,12 +18,9 @@ repositories {
 	maven { url = uri("https://repo.codemc.org/repository/maven-public") } // Occlusion Culling
 	maven { url = uri("https://repo.essential.gg/repository/maven-public") } // Elementa and UniversalCraft
 	maven { url = uri("https://maven.fabricmc.net/") } // Fabric Language Kotlin
-	maven {
-		url = uri("https://maven.pkg.github.com/Minecraft-Transit-Railway/Transport-Simulation-Core")
-		credentials {
-			username = providers.gradleProperty("gpr.user").getOrNull() ?: "github-actions"
-			password = providers.gradleProperty("gpr.key").getOrNull() ?: System.getenv("GITHUB_TOKEN")
-		}
+	exclusiveContent {
+		forRepository { maven { url = uri(rootProject.file("build/core-maven")) } }
+		filter { includeModule("org.mtr", "transport-simulation-core") }
 	}
 }
 
@@ -31,6 +28,11 @@ val buildTools = BuildTools(sc.current.version, "neoforge", project.property("mo
 val requiredJava = when {
 	sc.current.parsed < "26.0" -> JavaVersion.VERSION_21
 	else -> JavaVersion.VERSION_26
+}
+
+configurations.configureEach {
+	resolutionStrategy.force(*listOf("kotlin-stdlib", "kotlin-stdlib-jdk7", "kotlin-stdlib-jdk8")
+		.map { "org.jetbrains.kotlin:$it:2.4.0" }.toTypedArray())
 }
 
 configurations {
@@ -42,8 +44,7 @@ configurations {
 
 java {
 	withSourcesJar()
-	targetCompatibility = requiredJava
-	sourceCompatibility = requiredJava
+	toolchain.languageVersion.set(JavaLanguageVersion.of(requiredJava.majorVersion))
 }
 
 fun DependencyHandlerScope.implementationAndShadow(notation: Any) {
@@ -52,16 +53,16 @@ fun DependencyHandlerScope.implementationAndShadow(notation: Any) {
 }
 
 dependencies {
-	implementationAndShadow("org.mtr:transport-simulation-core:+")
-	implementationAndShadow("com.logisticscraft:occlusionculling:+")
+	implementationAndShadow("org.mtr:transport-simulation-core:1.0.2")
+	implementationAndShadow("com.logisticscraft:occlusionculling:0.0.9-SNAPSHOT")
 	implementationAndShadow("gg.essential:elementa:${property("dependency.elementa")}")
 	implementationAndShadow("gg.essential:universalcraft-${property("dependency.universal_craft_minecraft")}-neoforge:${property("dependency.universal_craft")}")
-	implementationAndShadow("org.jetbrains.kotlin:kotlin-stdlib:+")
-	implementation("org.jspecify:jspecify:+")
+	implementationAndShadow("org.jetbrains.kotlin:kotlin-stdlib:2.4.0")
+	implementation("org.jspecify:jspecify:1.0.1")
 
-	testImplementation("org.junit.jupiter:junit-jupiter-api:5.+")
-	testImplementation("org.junit.platform:junit-platform-launcher:1.+")
-	testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:5.+")
+	testImplementation("org.junit.jupiter:junit-jupiter-api:5.14.5")
+	testImplementation("org.junit.platform:junit-platform-launcher:1.14.5")
+	testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:5.14.5")
 }
 
 neoForge {
@@ -91,6 +92,7 @@ tasks {
 			"minecraft_version" to sc.current.version,
 		)
 
+		inputs.properties(properties)
 		filesMatching(listOf("fabric.mod.json", "META-INF/neoforge.mods.toml", "META-INF/mods.toml")) {
 			expand(properties)
 		}
@@ -119,6 +121,7 @@ tasks {
 	}
 
 	withType<JavaCompile>().configureEach {
+		options.release.set(requiredJava.majorVersion.toInt())
 		options.compilerArgs.addAll(
 			listOf(
 				"-Xlint:all",
@@ -145,31 +148,34 @@ tasks {
 
 	register("setupWebsiteFiles") {
 		description = "Generates TypeScript files for the website based on the resource schema."
-		Generator.generateTypeScript(project, "schema/resource", "../../website/src/app/entity/generated")
+		doLast {
+			Generator.generateTypeScript(project, "schema/resource", "../../website/src/app/entity/generated")
+		}
 	}
 
 	register("setupFiles") {
 		description = "Sets up necessary files for the mod, including generating Java classes from templates and processing translations."
 
-		copy {
-			outputs.upToDateWhen { false }
-			from("../../src/main/KeysTemplate.java")
-			into("../../src/main/java/org/mtr")
-			filter<ReplaceTokens>(mapOf("tokens" to mapOf("version" to "${project.property("mod.version")}+${sc.current.version}", "debug" to "${project.property("debug")}")))
-			rename("(.+)Template.java", "$1.java")
-		}
+		doLast {
+			copy {
+				from("../../src/main/KeysTemplate.java")
+				into("../../src/main/java/org/mtr")
+				filter<ReplaceTokens>(mapOf("tokens" to mapOf("version" to "${project.property("mod.version")}+${sc.current.version}", "debug" to "${project.property("debug")}")))
+				rename("(.+)Template.java", "$1.java")
+			}
 
-		buildTools.downloadTranslations(project.property("key.crowdin").toString())
-		buildTools.generateTranslations()
-		buildTools.copyVehicleTemplates()
-		buildTools.getPatreonList(project.property("key.patreon").toString())
-		buildTools.setupObjLibrary()
-		Generator.generateJava(project, "schema/config", "generated/config", "config")
-		Generator.generateJava(project, "schema/resource", "generated/resource", "core.data", "resource")
-		Generator.generateJava(project, "schema/legacy", "legacy/generated/resource")
-		WebserverSetup.setup(project.rootDir, "", "")
-		buildTools.fixImports(project, "generated/config")
-		buildTools.fixImports(project, "generated/resource")
-		buildTools.fixImports(project, "legacy/generated/resource")
+			buildTools.downloadTranslations(project.property("key.crowdin").toString())
+			buildTools.generateTranslations()
+			buildTools.copyVehicleTemplates()
+			buildTools.getPatreonList(project.property("key.patreon").toString())
+			buildTools.setupObjLibrary()
+			Generator.generateJava(project, "schema/config", "generated/config", "config")
+			Generator.generateJava(project, "schema/resource", "generated/resource", "core.data", "resource")
+			Generator.generateJava(project, "schema/legacy", "legacy/generated/resource")
+			WebserverSetup.setup(project.rootDir, "", "")
+			buildTools.fixImports(project, "generated/config")
+			buildTools.fixImports(project, "generated/resource")
+			buildTools.fixImports(project, "legacy/generated/resource")
+		}
 	}
 }

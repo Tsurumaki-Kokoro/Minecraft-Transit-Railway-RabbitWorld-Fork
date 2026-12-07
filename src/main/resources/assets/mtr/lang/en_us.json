@@ -185,6 +185,7 @@
 	"gui.mtr.brand": "Minecraft Transit Railway",
 	"gui.mtr.calling_at": "Stops at: (%s/%s)",
 	"gui.mtr.calling_at_cjk": "停靠站：(%s/%s)",
+	"gui.mtr.clear_timetable": "Clear Timetable",
 	"gui.mtr.clear_vehicles": "Clear Vehicles",
 	"gui.mtr.clockwise_via": "Clockwise via %s",
 	"gui.mtr.clockwise_via_cjk": "順時針經%s",
