@@ -61,8 +61,8 @@ try {
         Invoke-Checked $npm @('ci', '--force', '--prefix', $coreWebsite)
         Invoke-Checked $npm @('run', 'build', '--prefix', $coreWebsite)
         Invoke-Checked $wrapper ($coreOptions + @('-p', $core, 'shadowJar'))
-        Install-CoreJar $coreArtifact (Join-Path $core "build/libs/$coreArtifact-$coreVersion.jar")
-        Install-CoreJar $toolsArtifact (Join-Path $core "buildSrc/build/libs/$toolsArtifact-$coreVersion.jar")
+        Install-CoreJar $coreArtifact (Join-Path $core "build/libs/Transport-Simulation-Core-$coreVersion.jar")
+        Install-CoreJar $toolsArtifact (Join-Path $core "buildSrc/build/libs/Transport-Simulation-Core-Build-Tools-$coreVersion.jar")
     }
 
     $neoOptions = $gradleOptions + @('--configure-on-demand')
